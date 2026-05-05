@@ -9,17 +9,25 @@
 		bootargs = "earlycon=uart8250,mmio32,0xff4c0000 console=ttyFIQ0 root=/dev/mmcblk1p7 rootwait snd_soc_core.prealloc_buffer_size_kbytes=16 coherent_pool=0";
 	};
 
-	acodec_sound: acodec-sound {
+	pcm5102_sound: pcm5102-sound {
 		compatible = "simple-audio-card";
-		simple-audio-card,name = "rv-acodec";
+		simple-audio-card,name = "PCM5102";
 		simple-audio-card,format = "i2s";
+		simple-audio-card,bitclock-master = <&sound_master>;
+		simple-audio-card,frame-master = <&sound_master>;
 		simple-audio-card,mclk-fs = <256>;
-		simple-audio-card,cpu {
+		sound_master: simple-audio-card,cpu {
 			sound-dai = <&i2s0_8ch>;
 		};
 		simple-audio-card,codec {
-			sound-dai = <&acodec>;
+			sound-dai = <&pcm5102a>;
 		};
+	};
+
+	pcm5102a: pcm5102a {
+		#sound-dai-cells = <0>;
+		compatible = "ti,pcm5102a";
+		status = "okay";
 	};
 
 	vcc_1v8: vcc-1v8 {
@@ -76,13 +84,16 @@
 /***************************** AUDIO ********************************/
 &i2s0_8ch {
 	#sound-dai-cells = <0>;
+	pinctrl-names = "default";
+	pinctrl-0 = <&i2s0_lrck_sclk_sdo>;
+	rockchip,trcm-sync-tx-only;
 	status = "okay";
 };
 
 &acodec {
 	#sound-dai-cells = <0>;
 	pa-ctl-gpios = <&gpio1 RK_PA1 GPIO_ACTIVE_HIGH>;
-	status = "okay";
+	status = "disabled";
 };
 /***************************** CPU ********************************/
 &cpu0 {
@@ -374,6 +385,15 @@
 	gpio1-pc7 {
 		gpio1_pc7: gpio1-pc7 {
 			rockchip,pins = <1 RK_PC7 RK_FUNC_GPIO &pcfg_pull_none>;
+		};
+	};
+
+	i2s0 {
+		i2s0_lrck_sclk_sdo: i2s0-lrck-sclk-sdo {
+			rockchip,pins =
+				<2 RK_PA0 2 &pcfg_pull_none>,
+				<2 RK_PA1 2 &pcfg_pull_none>,
+				<2 RK_PA4 2 &pcfg_pull_none>;
 		};
 	};
 };
